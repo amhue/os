@@ -1,19 +1,41 @@
+;; Author: Aritra Mondal
+;; File: isr.asm
+;; Copyright: 2025
+
 [bits 32]
 
+;; For CPU exception ISRs
 %macro isr_err_stub 1
     isr_stub_%+%1:
     call exception_handler
     iret
 %endmacro
 
+;; For non exception ISRs
 %macro isr_no_err_stub 1
     isr_stub_%+%1:
-    call exception_handler
     iret
 %endmacro
 
-extern exception_handler
+;; For IRQs
+%macro irq_wrapper 2
+    irq_wrapper_%+%1:
+    pushad
+    cld
+    call %1
+    push %2
+    call pic_send_eoi
+    add esp, 4
+    popad
+    iret
+%endmacro
 
+extern pic_send_eoi
+extern exception_handler
+extern irq_handler
+extern kbd_irq_handler
+
+;; Expand macros for interrupts
     isr_no_err_stub 0
     isr_no_err_stub 1
     isr_no_err_stub 2
@@ -47,6 +69,10 @@ extern exception_handler
     isr_err_stub    30
     isr_no_err_stub 31
 
+    irq_wrapper irq_handler, 0
+    irq_wrapper kbd_irq_handler, 1
+
+;;  Define ISR table for loading IDT
 global isr_stub_table
 isr_stub_table:
 %assign i 0
@@ -54,3 +80,19 @@ isr_stub_table:
     dd isr_stub_%+i
 %assign i i+1
 %endrep
+    dd irq_wrapper_irq_handler
+    dd irq_wrapper_kbd_irq_handler
+    dd irq_wrapper_irq_handler
+    dd irq_wrapper_irq_handler
+    dd irq_wrapper_irq_handler
+    dd irq_wrapper_irq_handler
+    dd irq_wrapper_irq_handler
+    dd irq_wrapper_irq_handler
+    dd irq_wrapper_irq_handler
+    dd irq_wrapper_irq_handler
+    dd irq_wrapper_irq_handler
+    dd irq_wrapper_irq_handler
+    dd irq_wrapper_irq_handler
+    dd irq_wrapper_irq_handler
+    dd irq_wrapper_irq_handler
+    dd irq_wrapper_irq_handler

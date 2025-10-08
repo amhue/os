@@ -1,7 +1,14 @@
+/**
+ * @author Aritra Mondal
+ * @file time.c
+ * @copyright 2025
+ */
+
 #include "time.h"
 #include "vga.h"
 #include <stdint.h>
 
+/* Format rtc time and print it */
 void print_time(struct rtc_time_t time, char buf[80][25], uint16_t* cursor_pos)
 {
     char str[20] = { 0 };
@@ -41,25 +48,25 @@ struct rtc_time_t get_rtc_time(void)
     struct rtc_time_t time = { 0 };
 
     outb((1 << 7) | 0x00, 0x70);
-    time.sec = BCDTODEC(inb(0x71));
+    time.sec = bcdtodec(inb(0x71));
 
     outb((1 << 7) | 0x02, 0x70);
-    time.min = BCDTODEC(inb(0x71));
+    time.min = bcdtodec(inb(0x71));
 
     outb((1 << 7) | 0x04, 0x70);
-    time.hr = BCDTODEC(inb(0x71));
+    time.hr = bcdtodec(inb(0x71));
 
     outb((1 << 7) | 0x06, 0x70);
-    time.weekday = BCDTODEC(inb(0x71));
+    time.weekday = bcdtodec(inb(0x71));
 
     outb((1 << 7) | 0x07, 0x70);
-    time.date = BCDTODEC(inb(0x71));
+    time.date = bcdtodec(inb(0x71));
 
     outb((1 << 7) | 0x08, 0x70);
-    time.month = BCDTODEC(inb(0x71));
+    time.month = bcdtodec(inb(0x71));
 
     outb((1 << 7) | 0x09, 0x70);
-    time.yr = BCDTODEC(inb(0x71));
+    time.yr = bcdtodec(inb(0x71));
 
     return time;
 }

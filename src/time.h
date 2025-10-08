@@ -1,8 +1,20 @@
+/**
+ * @author Aritra Mondal
+ * @file time.h
+ * @copyright 2025
+ */
+
 #ifndef __TIME_H__
 #define __TIME_H__
 
 #include <stdint.h>
-#define BCDTODEC(x) ((x / 16 * 10) + (x % 16))
+
+/* BCD to Decimal convertion */
+static __inline uint32_t bcdtodec(uint32_t n)
+{
+    return (n / 16 * 10) + (n % 16);
+}
+
 /* #include <sys/io.h> */
 
 struct rtc_time_t {

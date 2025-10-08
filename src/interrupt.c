@@ -1,10 +1,17 @@
+/**
+ * @author Aritra Mondal
+ * @file interrupt.c
+ * @copyright 2025
+ */
+
+#include "interrupt.h"
 #include <stdbool.h>
 #include <stdint.h>
 
 struct idt_entry_t {
     uint16_t isr_low; // The lower 16 bits of the ISR's address
     uint16_t kernel_cs; // The GDT segment selector that the CPU will load into
-                        // CS before calling the ISR
+    // CS before calling the ISR
     uint8_t reserved; // Set to zero
     uint8_t attributes; // Type and attributes; see the IDT page
     uint16_t isr_high; // The higher 16 bits of the ISR's address
@@ -32,7 +39,7 @@ void idt_set_descriptor(uint8_t vector, void* isr, uint8_t flags)
 
     descriptor->isr_low = (uint32_t)isr & 0xFFFF;
     descriptor->kernel_cs = 0x08; // this value can be whatever offset your
-                                  // kernel code selector is in your GDT
+    // kernel code selector is in your GDT
     descriptor->attributes = flags;
     descriptor->isr_high = (uint32_t)isr >> 16;
     descriptor->reserved = 0;
@@ -47,7 +54,7 @@ void idt_init(void)
     idtr.base = (uintptr_t)&idt[0];
     idtr.limit = (uint16_t)sizeof(struct idt_entry_t) * 256 - 1;
 
-    for (uint8_t vector = 0; vector < 32; vector++) {
+    for (uint8_t vector = 0; vector < 48; vector++) {
         idt_set_descriptor(vector, isr_stub_table[vector], 0x8E);
         vectors[vector] = true;
     }
@@ -55,3 +62,6 @@ void idt_init(void)
     __asm__ volatile("lidt %0" : : "m"(idtr)); // load the new IDT
     __asm__ volatile("sti"); // set the interrupt flag
 }
+
+/* Fallback IRQ handler */
+__attribute__((no_caller_saved_registers)) void irq_handler(void) { return; }
