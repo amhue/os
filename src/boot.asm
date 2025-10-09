@@ -137,7 +137,7 @@ start:
     mov bx, 0x1000
     mov ch, 20
     call disk_load
-    mov bx, [0x1000]
+    mov bx, [0x1000]            ; load disk at 0x1000 for loading kernel main
     call print_hex
 
 ;; load GDT and disable interrupts
@@ -185,8 +185,7 @@ init32:
 
     mov ebx, load32
     call print_str32            ; Print protected mode confirmation
-
-    call 0x1000                 ; Load the kernel at 0x1000 (main) provided by linker
+    call 0x1000                 ; Load kernel main at 0x1000
 
     jmp $
 
