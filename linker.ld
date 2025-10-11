@@ -1,27 +1,22 @@
-ENTRY(main)
-
 SECTIONS
 {
     . = 0x1000;
 
-    .text :
-    {
-        *(.text*)
+    .text : {
+        *(.text)
+        *(.text.*)
+        *(.rodata)
+        *(.rodata.*)
     }
 
-    .rodata :
-    {
-        *(.rodata*)
+    .data : {
+        *(.data)
+        *(.data.*)
     }
 
-    .data :
-    {
-        *(.data*)
-    }
-
-    .bss :
-    {
-        *(.bss*)
-        *(COMMON)
+    .bss : {
+        *(.bss)
+        *(.bss.*)
+        *(*)
     }
 }
