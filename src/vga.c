@@ -112,7 +112,7 @@ void enable_cursor(uint8_t cursor_start, uint8_t cursor_end)
     outb((inb(0x3d5) & 0xc0) | cursor_start, 0x3d5);
 
     outb(0xb, 0x3d4);
-    outb((inb(0x3d5) & 0xe0) | cursor_start, 0x3d5);
+    outb((inb(0x3d5) & 0xe0) | cursor_end, 0x3d5);
 }
 
 void disable_cursor(void)

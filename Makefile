@@ -2,9 +2,10 @@ AS = nasm
 ASMSRC = ./src/boot.asm
 OUT = ./out/image.img
 CC = gcc
+LD = ld
 CFLAGS = -march=i386 -m32 -fno-pic -fno-stack-protector -ffreestanding -mgeneral-regs-only -c
 OBJECTS = ./out/main.o ./out/vga.o ./out/time.o ./out/interrupt.o ./out/isr.o ./out/pic.o ./out/kbd.o
-LDFLAGS = -melf_i386 -Ttext 0x1000 --section-start=.note.gnu.property=0x40000 --oformat binary -e main
+LDFLAGS = -melf_i386 -Ttext 0x1000 --oformat binary -e main
 
 all: build ./out/image.bin
 	dd if=/dev/zero of=$(OUT) bs=512 count=2880
@@ -18,7 +19,7 @@ all: build ./out/image.bin
 	cat $^ > $@
 
 ./out/kernel.bin: $(OBJECTS)
-	ld $(LDFLAGS) -o $@ $^
+	$(LD) $(LDFLAGS) -o $@ $^
 
 ./out/main.o: ./src/main.c
 	$(CC) $(CFLAGS) $^ -o $@
